@@ -331,7 +331,7 @@ for (R0 in c(0.75, 1.0, 1.5, 2.5, 4.5)) {  # c(0.75, 1.0, 1.5, 2.5, 4.5)
   
 }
 
-write_csv2(resultados_tbl, "soliciones_sir_exacto_lsoda.csv")
+write_csv2(resultados_tbl, "solution_sir_exact.csv")
 
 
 

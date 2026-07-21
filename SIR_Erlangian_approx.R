@@ -388,7 +388,7 @@ i_gamma0 <- i_gamma0_day / 365  # years
 
 gamma0 <- 1 / i_gamma0  # 1/years
 
-sol_exacto = read_csv2("soliciones_sir_exacto_lsoda.csv")
+sol_exacto = read_csv2("solution_sir_exact.csv")
 
 contador <- 1
 
