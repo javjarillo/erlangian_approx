@@ -11,127 +11,13 @@ library(patchwork)
 library(latex2exp)
 library(ggtext)
 
-############# Hellinger distance function ##################
-
-# Function dist_Hellinger
-dist_Hellinger <- function(vecA, vecB) {
-  (1/sqrt(2)) * sqrt(sum((sqrt(vecA) - sqrt(vecB))^2))
-}
-
-################ Time-dependent beta and gamma rates #####################
-
-# Function beta_t
-beta_t <- function(t_years, N, args) {
-  args$beta0 * N * (1 + args$sigma * cos(2 * pi * (t_years - 0.5)))
-}
-
-# Function gamma_t
-gamma_t <- function(t_years, args) {
-  args$gamma0
-}
-
-############################ Matrix Qbar_{L,l} ##########################
-###### Computation of matrix Qbar_{L,l}, only valid for constant recovery rates gamma
-###### and time-dependent beta rates with the form beta0*N*(1 + sigma*cos(2π(t-0.5)))
-######################################################################
-
-# Analytical intergral of beta_t
-integral_beta_t <- function(lower, upper, args, N) {
-  # ∫ beta0*N*(1 + sigma*cos(2π(t-0.5))) dt
-  # = beta0*N*[t + sigma/(2π)*sin(2π(t-0.5))] evaluated in lower and upper
-  
-  term1 <- upper - lower
-  term2 <- (args$sigma/(2*pi)) * (sin(2*pi*(upper-0.5)) - sin(2*pi*(lower-0.5)))
-  
-  return(args$beta0 * N * (term1 + term2))
-}
-
-# Analytical integral of gamma_t
-integral_gamma_t <- function(lower, upper, args, N) {
-  # ∫ gamma0*dt = gamma0*t
-  
-  return(args$gamma0 * (upper - lower))
-}
-
-# Q-matrix (with analytical integral of beta_t and gamma_t)
-matQbar_L_l_analytical_SIS <- function(N, L, l, args) {
-  out <- matrix(0, nrow = N + 1, ncol = N + 1)
-  
-  lower <- (l - 1) * args$T_years / L
-  upper <- l * args$T_years / L
-  factor <- L / args$T_years
-  
-  # Integral of beta
-  int_beta <- integral_beta_t(lower, upper, args, N)
-  gamma_val <- args$gamma0
-  
-  # For all i
-  for (i in 1:(N-1)) {
-    i_R <- i + 1
-    
-    # Subdiagonal: ∫ i*gamma dt = i*gamma*(upper-lower)
-    out[i_R, i_R - 1] <- factor * (i * gamma_val * (upper - lower))
-    
-    # Superdiagonal: ∫ beta*i*(N-i)/N dt = (i*(N-i)/N) * ∫ beta dt
-    out[i_R, i_R + 1] <- factor * (i * (N - i) / N) * int_beta
-    
-    # Diagonal
-    out[i_R, i_R] <- -(out[i_R, i_R - 1] + out[i_R,  i_R + 1])
-  }
-  
-  # Last row
-  out[N + 1, N] <- factor * (N * gamma_val * (upper - lower))
-  out[N + 1, N + 1] <- -out[N + 1, N]
-  
-  return(out)
-}
-
-############# Functions to compute M_T ##########################
-
-# M_T_SIS
-
-g_within_M_T <- function(x, N, args){
-  return(x * args$gamma0 + x * (N-x) * args$beta0 * (1+args$sigma))
-}
-
-M_T_SIS <- function(N, args){
-  R0 = N * args$beta0 / args$gamma0
-  if (R0 <= 1/(1+args$sigma)){
-    MT <- 2 * N * args$gamma0
-  } else {
-    xv <- (args$gamma0 + args$beta0 * (1 + args$sigma)) / (
-      2 * args$beta0 * (1 + args$sigma)
-    )
-    MT <- 2 * max(c(g_within_M_T(floor(xv), N, args), 
-                    g_within_M_T(floor(xv) + 1, N, args)))
-  }
-  return(MT)
-}
-
-############## Functions to compute E_{L,T} ########################
-
-estimator_E_LT <- function(N, L, args) {
-  
-  l_array <-  1:L
-  
-  term1 <- (
-    cos(2 * pi * (l_array * args$T_years / L - 0.5)) 
-    - L/(2 * pi * args$T_years) * (
-      sin(2 * pi * (l_array *  args$T_years / L - 0.5)) - sin(2 * pi * ((l_array-1) *  args$T_years / L - 0.5))
-    )
-  )
-  
-  return(
-    max(
-      args$beta0 * (N^2) * args$sigma / 2 * abs(term1)
-    )
-  )
-}
-
 
 ############## Simulations ########################
 
 set.seed(1234)
+
+source('functions_Erlangian_approx.R')
+
 
 N <- 100
 
