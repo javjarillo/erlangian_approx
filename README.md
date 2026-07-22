@@ -18,7 +18,7 @@ This repository contains the R Code  and data required to reproduce the numerica
   * For all the cases, the Hellinger distances between the mass funcitons are computed, together with the computation times and the ratio $M_{T}^{-1} E_{L,T}$. 
   * Finally, we write the code to reproduce the figures of the manuscript.
   
-  **Note**: These scripts require the functions defined within the file **`functions_Erlangian_approx.R`**
+  **Note**: These scripts require the functions defined within the file `functions_Erlangian_approx.R`
   
 ## How to run
 
